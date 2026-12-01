@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="ca"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ordena les Imatges</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --primary-color: #bb86fc;
+            --primary-hover: #9955eb;
+            --accent-color: #03dac6;
+            --text-color: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --card-back: #2d2d2d;
+            --card-front-bg: #1e1e1e;
+            --border-color: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            height: 100dvh;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* Pantalla Inicial / Menú de Selecció */
+        #start-screen, #lang-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface-color);
+            padding: 40px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            z-index: 50;
+        }
+
+        #start-screen h1, #lang-screen h1 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        #start-screen .subtitle, #lang-screen .subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        .menu-btn {
+            background-color: var(--primary-color);
+            color: #121212;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            width: 100%;
+            margin-bottom: 15px;
+            transition: background 0.2s;
+        }
+
+        .menu-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .menu-btn.config {
+            background-color: #333;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .menu-btn.config:hover {
+            background-color: #444;
+        }
+
+        /* Joc actiu */
+        #game-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1100px;
+            height: 100%;
+            min-height: 0;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        header {
+            text-align: center;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex: 0 0 auto;
+        }
+
+        .header-title-container {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        header h1 {
+            color: var(--text-color);
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* Barra d'estat superior + Instrucció */
+        #top-status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 6px 12px;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-sizing: border-box;
+            flex: 0 0 auto;
+        }
+
+        #instruction-box {
+            flex: 1 1 auto;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--accent-color);
+            text-align: left;
+            line-height: 1.25;
+        }
+
+        .status-pills {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex: 0 0 auto;
+        }
+
+        .status-box {
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--text-color);
+            background: #252525;
+            padding: 5px 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        #timer-container {
+            background: rgba(3, 218, 198, 0.15);
+            border: 1.5px solid var(--accent-color);
+            color: var(--accent-color);
+            font-size: 1.15rem;
+            box-shadow: 0 0 10px rgba(3, 218, 198, 0.2);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: #121212;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Zona Central: seqüència ordenada progressivament */
+        #center-stage {
+            flex: 1 1 auto;
+            width: 100%;
+            min-height: 0;
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #center-sequence {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            align-content: center;
+            gap: 12px;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .center-placeholder {
+            color: var(--text-muted);
+            font-size: 1rem;
+            text-align: center;
+            padding: 12px;
+            border: 2px dashed var(--border-color);
+            border-radius: 10px;
+        }
+
+        /* Targetes al centre (seqüència ordenada) */
+        .seq-card {
+            position: relative;
+            width: 135px;
+            height: 135px;
+            background-color: #252525;
+            border: 2px solid var(--accent-color);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+            box-sizing: border-box;
+            padding: 6px;
+            animation: card-pop 0.25s ease-out;
+            transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+        }
+
+        .seq-card.correct-card {
+            border-color: #03dac6;
+            box-shadow: 0 0 14px rgba(3, 218, 198, 0.35);
+        }
+
+        .seq-card.wrong-card {
+            border-color: #cf6679;
+            box-shadow: 0 0 14px rgba(207, 102, 121, 0.5);
+            animation: shake-card 0.35s ease;
+        }
+
+        @keyframes card-pop {
+            from { transform: scale(0.75); opacity: 0; }
+            to   { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shake-card {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+
+        .order-badge {
+            position: absolute;
+            top: 5px;
+            left: 6px;
+            background: var(--accent-color);
+            color: #121212;
+            font-weight: bold;
+            font-size: 0.85rem;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        .seq-card.wrong-card .order-badge {
+            background: #cf6679;
+        }
+
+        /* Zona Inferior: totes les imatges disponibles en mida reduïda */
+        #bottom-tray {
+            flex: 0 0 auto;
+            width: 100%;
+            background: #181818;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 8px 10px;
+            box-sizing: border-box;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pool-card {
+            position: relative;
+            width: 82px;
+            height: 82px;
+            background-color: #262626;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            box-sizing: border-box;
+            padding: 4px;
+            transition: transform 0.15s, border-color 0.15s, opacity 0.2s;
+        }
+
+        .pool-card:hover:not(.used) {
+            transform: translateY(-3px) scale(1.04);
+            border-color: var(--primary-color);
+        }
+
+        .pool-card.used {
+            opacity: 0.35;
+            cursor: default;
+            border-color: #2a2a2a;
+        }
+
+        .card-img-view {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+            pointer-events: none;
+        }
+
+        .card-text-view {
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--text-color);
+            text-align: center;
+            word-break: break-word;
+            padding: 2px;
+        }
+
+        .pool-card .card-text-view {
+            font-size: 0.85rem;
+        }
+
+        .card-caption {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 3px 5px;
+            background: rgba(0, 0, 0, 0.72);
+            color: #fff;
+            font-size: 0.75rem;
+            line-height: 1.15;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .pool-card .card-caption {
+            font-size: 0.65rem;
+            padding: 2px 3px;
+        }
+
+        .sound-badge {
+            position: absolute;
+            top: 4px;
+            right: 5px;
+            font-size: 0.85rem;
+            opacity: 0.9;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+            pointer-events: none;
+        }
+
+        /* Panells (Modal / Vistes) */
+        .panel {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .panel-content {
+            background: var(--surface-color);
+            color: var(--text-color);
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 540px;
+            width: 92%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .panel-content h2, .panel-content h3 {
+            color: var(--text-color);
+            margin-top: 0;
+        }
+
+        /* Sistema de Pestanyes */
+        .tab-buttons {
+            display: flex;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 8px 5px;
+            border-radius: 0;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-color);
+        }
+
+        .tab-btn.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            color: var(--text-color);
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group textarea, .form-group select, .seq-item input, .seq-item select {
+            width: 100%;
+            padding: 6px;
+            box-sizing: border-box;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: #2a2a2a;
+            color: var(--text-color);
+        }
+
+        .seq-item {
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            background: #252525;
+        }
+
+        .pin-inputs {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
+        .pin-inputs input {
+            width: 45px;
+            height: 45px;
+            font-size: 1.5rem;
+            text-align: center;
+            background-color: #2a2a2a;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+        }
+
+        .json-box {
+            background: #252525;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .json-box p {
+            margin-top: 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .p-sound-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .p-sound-row .p-sound {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .p-sound-row button {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            background-color: #03dac6;
+            color: #121212;
+            white-space: nowrap;
+        }
+
+        #toast {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 90%;
+            background: #cf6679;
+            color: #121212;
+            font-weight: bold;
+            padding: 10px 16px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            z-index: 300;
+            text-align: center;
+        }
+
+        /* Celebració */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 150;
+            display: none;
+        }
+
+        #win-panel .panel-content {
+            text-align: center;
+            padding: 30px 25px;
+            animation: win-pop 0.5s ease-out;
+        }
+
+        #win-panel h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--accent-color);
+        }
+
+        #win-panel p {
+            font-size: 1.1rem;
+            margin: 0 0 22px;
+        }
+
+        #win-panel .win-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        @keyframes win-pop {
+            from { transform: scale(0.6); opacity: 0; }
+            to   { transform: scale(1); opacity: 1; }
+        }
+    </style>
+<style>:is([id*='google_ads_iframe'],[id*='taboola-'],.taboolaHeight,.taboola-placeholder,#top-ad,#credential_picker_container,#credentials-picker-container,#credential_picker_iframe,#onetap_google_intermediate_iframe,[id*='google-one-tap-iframe'],#google-one-tap-popup-container,.google-one-tap__module,.google-one-tap-modal-div,.adthrive-auto-injected-player-container,.adthrive[id^="cls-video-container"]:has(.adthrive-auto-injected-player-container),#amp_floatingAdDiv,#ez-content-blocker-container) {display:none!important;min-height:0!important;height:0!important;}</style></head>
+<body>
+
+    <!-- Pàgina d'inici: selecció d'idioma (primera pantalla) -->
+    <div id="lang-screen" style="display: flex;">
+        <h1>Ordena les Imatges</h1>
+        <div class="subtitle" style="margin-bottom: 20px;">Miguel Castellá</div>
+        <p style="margin: 0 0 20px; color: var(--text-muted);">🌐 Tria l'idioma · Elige el idioma · Choose your language</p>
+        <button class="menu-btn" onclick="setLanguage('va')">Valencià</button>
+        <button class="menu-btn" onclick="setLanguage('es')">Castellano</button>
+        <button class="menu-btn" onclick="setLanguage('en')">English</button>
+    </div>
+
+    <!-- Pantalla de Selecció de Mode -->
+    <div id="start-screen" style="display: none;">
+        <h1 data-i18n="gameTitle">Ordena les Imatges</h1>
+        <div class="subtitle" style="margin-bottom: 20px;" data-i18n="createdBy">Creat per Miguel Castellá</div>
+        <button class="menu-btn" onclick="startGame(false)" data-i18n="noTimer">🎮 Sense Temporitzador</button>
+        <button class="menu-btn" onclick="startGame(true)" data-i18n="withTimer">⏱️ Amb Temporitzador</button>
+        <button class="menu-btn config" onclick="openPinModal()" data-i18n="config">⚙️ Configuració</button>
+        <button class="menu-btn config" onclick="showLanguageScreen()" data-i18n="changeLang">🌐 Canviar idioma</button>
+    </div>
+
+    <!-- Contenidor del Joc Actiu -->
+    <div id="game-container" style="display: none;">
+        <header>
+            <div class="header-title-container">
+                <h1 data-i18n="gameTitle">Ordena les Imatges</h1>
+                <div class="subtitle" data-i18n="createdBy">Creat per Miguel Castellá</div>
+            </div>
+            <div class="header-actions">
+                <button onclick="clearAndRestart()" style="background-color: #03dac6; color: #121212;" data-i18n="clearBtn">🧹 Netejar i reiniciar</button>
+                <button onclick="returnToMenu()" style="background-color: #444; color: #fff;" data-i18n="backToMenu">Torna al Menú</button>
+            </div>
+        </header>
+
+        <!-- Barra amb la instrucció i l'estat -->
+        <div id="top-status-bar">
+            <div id="instruction-box">Ordena les imatges de fluix a fort.</div>
+            <div class="status-pills">
+                <div class="status-box"><span data-i18n="progress">Ordenades:</span> <span id="progress-count">6/6</span></div>
+                <div class="status-box"><span data-i18n="errors">Errades:</span> <span id="errors-count">0</span></div>
+                <div id="timer-container" class="status-box" style="display: none;">⏱️ <span id="timer">57</span>s</div>
+            </div>
+        </div>
+
+        <!-- Centre: imatges copiades i ordenades progressivament -->
+        <div id="center-stage">
+            <div id="center-sequence"></div>
+        </div>
+
+        <!-- Part inferior: totes les imatges del joc en mida reduïda -->
+        <div id="bottom-tray"></div>
+    </div>
+
+    <!-- Celebració de victòria -->
+    <div id="toast" style="display: none;"></div>
+    <canvas id="confetti-canvas" width="1280" height="604" style="display: none;"></canvas>
+    <div id="win-panel" class="panel" style="display: none;">
+        <div class="panel-content">
+            <h2 data-i18n="winTitle">🎉 Felicitats!</h2>
+            <p id="win-msg">Has ordenat totes les imatges correctament amb 0 errades.</p>
+            <div class="win-buttons">
+                <button onclick="playAgain()" style="background-color: #03dac6; color: #121212;" data-i18n="playAgain">🔄 Tornar a jugar</button>
+                <button onclick="returnToMenu()" style="background-color: #444; color: #fff;" data-i18n="backToMenu">Torna al Menú</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal per introduir el PIN -->
+    <div id="pin-modal" class="panel" style="display: none;">
+        <div class="panel-content" style="text-align: center;">
+            <h2 data-i18n="restricted">Accés Restringit</h2>
+            <p data-i18n="enterPin">Introdueix el PIN de 4 números:</p>
+            <div class="pin-inputs">
+                <input type="password" maxlength="1" class="pin-digit" autofocus="">
+                <input type="password" maxlength="1" class="pin-digit">
+                <input type="password" maxlength="1" class="pin-digit">
+                <input type="password" maxlength="1" class="pin-digit">
+            </div>
+            <button onclick="checkPin()" data-i18n="enter">Entrar</button>
+            <button onclick="closeModals()" style="background-color: #444; color: #fff; margin-left: 10px;" data-i18n="cancel">Cancel·lar</button>
+        </div>
+    </div>
+
+    <!-- Panell de Configuració -->
+    <div id="config-panel" class="panel" style="display: none;">
+        <div class="panel-content">
+            <h2 data-i18n="configTitle">Configuració del Joc</h2>
+
+            <!-- Pestanyes -->
+            <div class="tab-buttons">
+                <button class="tab-btn" onclick="switchTab('cards-tab', this)" data-i18n="tabCards">Imatges i Ordre</button>
+                <button class="tab-btn" onclick="switchTab('time-tab', this)" data-i18n="tabTime">Temps límit</button>
+                <button class="tab-btn active" onclick="switchTab('json-tab', this)" data-i18n="tabSave">Guardar/Carregar</button>
+            </div>
+
+            <!-- Pestanya 1: Instrucció i Seqüència d'Imatges -->
+            <div id="cards-tab" class="tab-content">
+                <div class="form-group">
+                    <label for="config-instruction" data-i18n="instructionLabel">Instrucció que es mostrarà al jugador:</label>
+                    <input type="text" id="config-instruction" data-i18n-ph="phInstruction" placeholder="Ex: Ordena de més menut a més gran..." data-ddg-inputtype="unknown">
+                </div>
+
+                <h3 data-i18n="itemsTitle">Elements en l’ordre correcte (de 1r a últim):</h3>
+                <div id="items-container"></div>
+                <button onclick="addItemField()" style="margin-bottom: 15px; background-color: #03dac6; color: #121212;" data-i18n="addItem">Afegir element</button>
+            </div>
+
+            <!-- Pestanya 2: Temps límit del temporitzador -->
+            <div id="time-tab" class="tab-content">
+                <div class="form-group">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                        <input type="checkbox" id="config-timer-enabled" style="width: auto;"> <span data-i18n="timerEnable">Activar límit de temps per al mode temporitzador</span>
+                    </label>
+                </div>
+                <div class="form-group" style="margin-top: 15px;">
+                    <label for="config-timer-limit" data-i18n="timerLimit">Temps límit (en segons):</label>
+                    <input type="number" id="config-timer-limit" min="5" value="60" data-ddg-inputtype="unknown">
+                </div>
+            </div>
+
+            <!-- Pestanya 3: Guardar i Carregar JSON / HTML -->
+            <div id="json-tab" class="tab-content active">
+                <div class="json-box">
+                    <h3 data-i18n="jsonTitle">Exportar / Importar JSON</h3>
+                    <p data-i18n="jsonP">Guarda o recupera la configuració mitjançant un arxiu de dades.</p>
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="exportConfigJson()" style="background-color: #03dac6; color: #121212; flex: 1;" data-i18n="downloadJson">📥 Descarregar JSON</button>
+                        <button onclick="document.getElementById('import-json-file').click()" style="background-color: #03dac6; color: #121212; flex: 1;" data-i18n="loadJson">📤 Carregar JSON</button>
+                    </div>
+                    <input type="file" id="import-json-file" accept=".json" style="display: none;" onchange="importConfigJson(event)">
+                </div>
+
+                <div class="json-box">
+                    <h3 data-i18n="genTitle">Generar Joc Independent</h3>
+                    <p data-i18n="genP">Crea i descarrega un nou arxiu HTML amb la configuració actual integrada.</p>
+                    <button onclick="exportConfigHtml()" style="background-color: #03dac6; color: #121212; width: 100%;" data-i18n="genBtn">🌐 Generar i Descarregar HTML</button>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                <button onclick="saveConfig()" style="background-color: #03dac6; color: #121212;" data-i18n="saveRestart">Guardar i Reiniciar</button>
+                <button onclick="closeModals()" style="background-color: #cf6679; color: #121212;" data-i18n="close">Tancar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function svgDataUrl(emoji, bg) {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" rx="16" fill="${bg}"/><text x="60" y="76" font-size="62" text-anchor="middle">${emoji}</text></svg>`;
+            return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+        }
+
+        /*CONFIG_START*/
+        let gameConfig = {
+    "instruction": "Ordena les imatges de fort a fluix.",
+    "timerEnabled": true,
+    "timerLimit": 30,
+    "isDefault": false,
+    "items": [
+        {
+            "type": "image",
+            "content": "https://static.wixstatic.com/media/a6e1f9_2d41942ca9864a019a68881524e669c9~mv2.png/v1/fill/w_286,h_286,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_2d41942ca9864a019a68881524e669c9~mv2.png",
+            "label": "",
+            "sound": ""
+        },
+        {
+            "type": "image",
+            "content": "https://static.wixstatic.com/media/a6e1f9_fae9be678dc145c9b7a1d7a5ece551b2~mv2.png/v1/fill/w_286,h_286,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_fae9be678dc145c9b7a1d7a5ece551b2~mv2.png",
+            "label": "",
+            "sound": ""
+        },
+        {
+            "type": "image",
+            "content": "https://static.wixstatic.com/media/a6e1f9_f10cb43dbaf347f4b155237a4793d579~mv2.png/v1/fill/w_286,h_286,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_f10cb43dbaf347f4b155237a4793d579~mv2.png",
+            "label": "",
+            "sound": ""
+        },
+        {
+            "type": "image",
+            "content": "https://static.wixstatic.com/media/a6e1f9_8ff606340d5f40d78bb02168a52cae0e~mv2.png/v1/fill/w_286,h_286,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_8ff606340d5f40d78bb02168a52cae0e~mv2.png",
+            "label": "",
+            "sound": ""
+        },
+        {
+            "type": "image",
+            "content": "https://static.wixstatic.com/media/a6e1f9_0b96197fa06445baaa9bfcf8c95cf6ec~mv2.png/v1/fill/w_286,h_286,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_0b96197fa06445baaa9bfcf8c95cf6ec~mv2.png",
+            "label": "",
+            "sound": ""
+        },
+        {
+            "type": "image",
+            "content": "https://static.wixstatic.com/media/a6e1f9_66bfe4d7e9b344878fe3bbedc7a6590d~mv2.png/v1/fill/w_286,h_286,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/a6e1f9_66bfe4d7e9b344878fe3bbedc7a6590d~mv2.png",
+            "label": "",
+            "sound": ""
+        }
+    ]
+};
+        /*CONFIG_END*/
+
+
+        /* ================= Idiomes / Languages / Idiomas ================= */
+        const TRANSLATIONS = {
+            va: {
+                htmlLang: 'ca',
+                gameTitle: 'Ordena les Imatges',
+                winTitle: '🎉 Felicitats!',
+                winMsg: (n) => `Has ordenat totes les imatges correctament amb ${n} errades.`,
+                playAgain: '🔄 Tornar a jugar',
+                pageTitle: 'Ordena les Imatges',
+                createdBy: 'Creat per Miguel Castellá',
+                noTimer: '🎮 Sense Temporitzador',
+                withTimer: '⏱️ Amb Temporitzador',
+                config: '⚙️ Configuració',
+                changeLang: '🌐 Canviar idioma',
+                backToMenu: 'Torna al Menú',
+                clearBtn: '🧹 Netejar i reiniciar',
+                progress: 'Ordenades:',
+                errors: 'Errades:',
+                centerHint: 'Clica sobre les imatges de baix en l’ordre correcte',
+                restricted: 'Accés Restringit',
+                enterPin: 'Introdueix el PIN de 4 números:',
+                enter: 'Entrar',
+                cancel: 'Cancel·lar',
+                wrongPin: 'Contrasenya incorrecta!',
+                configTitle: 'Configuració del Joc',
+                tabCards: 'Imatges i Ordre',
+                tabTime: 'Temps límit',
+                tabSave: 'Guardar/Carregar',
+                instructionLabel: 'Instrucció que es mostrarà al jugador:',
+                phInstruction: 'Ex: Ordena de més menut a més gran...',
+                itemsTitle: 'Elements en l’ordre correcte (de 1r a últim):',
+                addItem: 'Afegir element',
+                timerEnable: 'Activar límit de temps per al mode temporitzador',
+                timerLimit: 'Temps límit (en segons):',
+                jsonTitle: 'Exportar / Importar JSON',
+                jsonP: 'Guarda o recupera la configuració mitjançant un arxiu de dades.',
+                downloadJson: '📥 Descarregar JSON',
+                loadJson: '📤 Carregar JSON',
+                genTitle: 'Generar Joc Independent',
+                genP: 'Crea i descarrega un nou arxiu HTML amb la configuració actual integrada.',
+                genBtn: '🌐 Generar i Descarregar HTML',
+                saveRestart: 'Guardar i Reiniciar',
+                close: 'Tancar',
+                posLabel: 'Posició',
+                remove: 'Eliminar',
+                optImage: "URL d'Imatge",
+                optText: 'Text',
+                optSound: 'So (URL)',
+                phSound: 'URL del so adjunt (opcional)...',
+                preview: '▶ Provar',
+                soundError: "No s'ha pogut reproduir el so. Comprova la URL (ha de ser un enllaç directe a un arxiu d'àudio).",
+                phContent: "URL de la imatge o text...",
+                phLabel: 'Etiqueta opcional...',
+                soundDefault: '🔊 So',
+                timeUp: "⏰ S'ha acabat el temps! Has perdut.",
+                needItems: 'Has de configurar almenys 2 elements vàlids per ordenar.',
+                noItemsExport: 'No hi ha elements vàlids per exportar.',
+                noItemsHtml: "No hi ha elements vàlids per generar l'HTML.",
+                loaded: 'Configuració carregada correctament!',
+                badJson: "L'arxiu JSON no té un format vàlid.",
+                errJson: "Error al llegir l'arxiu JSON.",
+                defaultInstruction: 'Ordena les imatges de més menut a més gran',
+                defaultLabels: ['Formiga', 'Ratolí', 'Gos', 'Cavall', 'Elefant']
+            },
+            es: {
+                htmlLang: 'es',
+                gameTitle: 'Ordena las Imágenes',
+                winTitle: '🎉 ¡Felicidades!',
+                winMsg: (n) => `Has ordenado todas las imágenes correctamente con ${n} fallos.`,
+                playAgain: '🔄 Jugar de nuevo',
+                pageTitle: 'Ordena las Imágenes',
+                createdBy: 'Creado por Miguel Castellá',
+                noTimer: '🎮 Sin Temporizador',
+                withTimer: '⏱️ Con Temporizador',
+                config: '⚙️ Configuración',
+                changeLang: '🌐 Cambiar idioma',
+                backToMenu: 'Volver al Menú',
+                clearBtn: '🧹 Limpiar y reiniciar',
+                progress: 'Ordenadas:',
+                errors: 'Fallos:',
+                centerHint: 'Haz clic sobre las imágenes de abajo en el orden correcto',
+                restricted: 'Acceso Restringido',
+                enterPin: 'Introduce el PIN de 4 números:',
+                enter: 'Entrar',
+                cancel: 'Cancelar',
+                wrongPin: '¡Contraseña incorrecta!',
+                configTitle: 'Configuración del Juego',
+                tabCards: 'Imágenes y Orden',
+                tabTime: 'Tiempo límite',
+                tabSave: 'Guardar/Cargar',
+                instructionLabel: 'Instrucción que se mostrará al jugador:',
+                phInstruction: 'Ej: Ordena de más pequeño a más grande...',
+                itemsTitle: 'Elementos en el orden correcto (del 1.º al último):',
+                addItem: 'Añadir elemento',
+                timerEnable: 'Activar límite de tiempo para el modo temporizador',
+                timerLimit: 'Tiempo límite (en segundos):',
+                jsonTitle: 'Exportar / Importar JSON',
+                jsonP: 'Guarda o recupera la configuración mediante un archivo de datos.',
+                downloadJson: '📥 Descargar JSON',
+                loadJson: '📤 Cargar JSON',
+                genTitle: 'Generar Juego Independiente',
+                genP: 'Crea y descarga un nuevo archivo HTML con la configuración actual integrada.',
+                genBtn: '🌐 Generar y Descargar HTML',
+                saveRestart: 'Guardar y Reiniciar',
+                close: 'Cerrar',
+                posLabel: 'Posición',
+                remove: 'Eliminar',
+                optImage: 'URL de Imagen',
+                optText: 'Texto',
+                optSound: 'Sonido (URL)',
+                phSound: 'URL del sonido adjunto (opcional)...',
+                preview: '▶ Probar',
+                soundError: 'No se ha podido reproducir el sonido. Comprueba la URL (debe ser un enlace directo a un archivo de audio).',
+                phContent: 'URL de la imagen o texto...',
+                phLabel: 'Etiqueta opcional...',
+                soundDefault: '🔊 Sonido',
+                timeUp: '⏰ ¡Se ha acabado el tiempo! Has perdido.',
+                needItems: 'Debes configurar al menos 2 elementos válidos para ordenar.',
+                noItemsExport: 'No hay elementos válidos para exportar.',
+                noItemsHtml: 'No hay elementos válidos para generar el HTML.',
+                loaded: '¡Configuración cargada correctamente!',
+                badJson: 'El archivo JSON no tiene un formato válido.',
+                errJson: 'Error al leer el archivo JSON.',
+                defaultInstruction: 'Ordena las imágenes de más pequeño a más grande',
+                defaultLabels: ['Hormiga', 'Ratón', 'Perro', 'Caballo', 'Elefante']
+            },
+            en: {
+                htmlLang: 'en',
+                gameTitle: 'Order the Images',
+                winTitle: '🎉 Congratulations!',
+                winMsg: (n) => `You ordered all the images correctly with ${n} mistakes.`,
+                playAgain: '🔄 Play again',
+                pageTitle: 'Order the Images',
+                createdBy: 'Created by Miguel Castellá',
+                noTimer: '🎮 Without Timer',
+                withTimer: '⏱️ With Timer',
+                config: '⚙️ Settings',
+                changeLang: '🌐 Change language',
+                backToMenu: 'Back to Menu',
+                clearBtn: '🧹 Clear & restart',
+                progress: 'Ordered:',
+                errors: 'Mistakes:',
+                centerHint: 'Click the images below in the correct order',
+                restricted: 'Restricted Access',
+                enterPin: 'Enter the 4-digit PIN:',
+                enter: 'Enter',
+                cancel: 'Cancel',
+                wrongPin: 'Wrong password!',
+                configTitle: 'Game Settings',
+                tabCards: 'Images & Order',
+                tabTime: 'Time limit',
+                tabSave: 'Save/Load',
+                instructionLabel: 'Instruction shown to the player:',
+                phInstruction: 'E.g., Order from smallest to largest...',
+                itemsTitle: 'Items in the correct order (1st to last):',
+                addItem: 'Add item',
+                timerEnable: 'Enable time limit for timer mode',
+                timerLimit: 'Time limit (in seconds):',
+                jsonTitle: 'Export / Import JSON',
+                jsonP: 'Save or restore the settings using a data file.',
+                downloadJson: '📥 Download JSON',
+                loadJson: '📤 Load JSON',
+                genTitle: 'Generate Standalone Game',
+                genP: 'Create and download a new HTML file with the current settings built in.',
+                genBtn: '🌐 Generate and Download HTML',
+                saveRestart: 'Save and Restart',
+                close: 'Close',
+                posLabel: 'Position',
+                remove: 'Remove',
+                optImage: 'Image URL',
+                optText: 'Text',
+                optSound: 'Sound (URL)',
+                phSound: 'Attached sound URL (optional)...',
+                preview: '▶ Test',
+                soundError: 'Could not play the sound. Check the URL (it must be a direct link to an audio file).',
+                phContent: 'Image URL or text...',
+                phLabel: 'Optional label...',
+                soundDefault: '🔊 Sound',
+                timeUp: "⏰ Time's up! You lost.",
+                needItems: 'You must configure at least 2 valid items to order.',
+                noItemsExport: 'There are no valid items to export.',
+                noItemsHtml: 'There are no valid items to generate the HTML.',
+                loaded: 'Settings loaded successfully!',
+                badJson: 'The JSON file does not have a valid format.',
+                errJson: 'Error reading the JSON file.',
+                defaultInstruction: 'Order the images from smallest to largest',
+                defaultLabels: ['Ant', 'Mouse', 'Dog', 'Horse', 'Elephant']
+            }
+        };
+
+        let currentLang = 'va';
+
+        function t(key, ...args) {
+            const val = TRANSLATIONS[currentLang][key];
+            return typeof val === 'function' ? val(...args) : val;
+        }
+
+        function buildDefaultItems() {
+            const specs = [
+                ['🐜', '#2b3a42'],
+                ['🐭', '#3b3248'],
+                ['🐕', '#4a3b2c'],
+                ['🐎', '#2c473e'],
+                ['🐘', '#283655']
+            ];
+            const labels = t('defaultLabels');
+            return specs.map(([emoji, bg], idx) => ({
+                type: 'image',
+                content: svgDataUrl(emoji, bg),
+                label: labels[idx],
+                sound: ''
+            }));
+        }
+
+        function applyLanguage() {
+            document.documentElement.lang = t('htmlLang');
+            document.title = t('pageTitle');
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                el.textContent = t(el.dataset.i18n);
+            });
+            document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+                el.placeholder = t(el.dataset.i18nPh);
+            });
+            if (gameConfig.isDefault) {
+                gameConfig.instruction = t('defaultInstruction');
+                gameConfig.items = buildDefaultItems();
+            }
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            applyLanguage();
+            document.getElementById('lang-screen').style.display = 'none';
+            document.getElementById('start-screen').style.display = 'flex';
+        }
+
+        function showLanguageScreen() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('lang-screen').style.display = 'flex';
+        }
+
+        let placedCount = 0;
+        let errorCount = 0;
+        let isLocked = false;
+        let timerInterval = null;
+        let secondsElapsed = 0;
+        let useTimer = false;
+
+        window.onload = () => {
+            document.getElementById('lang-screen').style.display = 'flex';
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'none';
+            closeModals();
+            setupPinInputs();
+            setupGlobalKeyEvents();
+        };
+
+        function startGame(withTimer) {
+            useTimer = withTimer;
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-container').style.display = 'flex';
+
+            const timerContainer = document.getElementById('timer-container');
+            timerContainer.style.display = useTimer ? 'flex' : 'none';
+
+            initGame();
+        }
+
+        function clearAndRestart() {
+            stopCardSounds();
+            stopCelebration();
+            closeModals();
+            initGame();
+        }
+
+        function returnToMenu() {
+            clearInterval(timerInterval);
+            stopCardSounds();
+            stopCelebration();
+            isLocked = false;
+            closeModals();
+            document.getElementById('game-container').style.display = 'none';
+            document.getElementById('start-screen').style.display = 'flex';
+        }
+
+        function switchTab(tabId, btnElem) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            btnElem.classList.add('active');
+        }
+
+        function setupGlobalKeyEvents() {
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const pinModal = document.getElementById('pin-modal');
+                    const configPanel = document.getElementById('config-panel');
+                    const winPanel = document.getElementById('win-panel');
+                    if (pinModal.style.display === 'flex' || configPanel.style.display === 'flex') {
+                        closeModals();
+                    } else if (winPanel.style.display === 'flex') {
+                        returnToMenu();
+                    } else if (document.getElementById('game-container').style.display === 'flex') {
+                        returnToMenu();
+                    } else if (document.getElementById('start-screen').style.display === 'flex') {
+                        showLanguageScreen();
+                    }
+                }
+            });
+        }
+
+        function buildCardVisual(container, item) {
+            let soundUrl = '';
+            if (item.type === 'image') {
+                const img = document.createElement('img');
+                img.className = 'card-img-view';
+                img.src = item.content;
+                img.alt = item.label || '';
+                container.appendChild(img);
+
+                if (item.label) {
+                    const caption = document.createElement('div');
+                    caption.className = 'card-caption';
+                    caption.textContent = item.label;
+                    container.appendChild(caption);
+                }
+                soundUrl = item.sound || '';
+            } else if (item.type === 'sound') {
+                const txt = document.createElement('div');
+                txt.className = 'card-text-view';
+                txt.textContent = item.label || t('soundDefault');
+                container.appendChild(txt);
+                soundUrl = item.content;
+            } else {
+                const txt = document.createElement('div');
+                txt.className = 'card-text-view';
+                txt.textContent = item.content;
+                container.appendChild(txt);
+                soundUrl = item.sound || '';
+            }
+
+            if (soundUrl) {
+                container.dataset.soundUrl = soundUrl;
+                if (!(item.type === 'sound' && !item.label)) {
+                    const badge = document.createElement('span');
+                    badge.className = 'sound-badge';
+                    badge.textContent = '🔊';
+                    container.appendChild(badge);
+                }
+            }
+        }
+
+        function updateStatusDisplay() {
+            const total = gameConfig.items.length;
+            document.getElementById('progress-count').textContent = `${placedCount}/${total}`;
+            document.getElementById('errors-count').textContent = errorCount;
+        }
+
+        function initGame() {
+            stopCardSounds();
+            placedCount = 0;
+            errorCount = 0;
+            isLocked = false;
+            updateStatusDisplay();
+
+            document.getElementById('instruction-box').textContent = gameConfig.instruction || t('defaultInstruction');
+
+            const centerSeq = document.getElementById('center-sequence');
+            centerSeq.innerHTML = '';
+            const hint = document.createElement('div');
+            hint.className = 'center-placeholder';
+            hint.id = 'center-hint';
+            hint.textContent = t('centerHint');
+            centerSeq.appendChild(hint);
+
+            const bottomTray = document.getElementById('bottom-tray');
+            bottomTray.innerHTML = '';
+
+            clearInterval(timerInterval);
+            secondsElapsed = 0;
+
+            if (useTimer) {
+                let timeLeft = gameConfig.timerEnabled ? gameConfig.timerLimit : 0;
+                document.getElementById('timer').textContent = gameConfig.timerEnabled ? timeLeft : secondsElapsed;
+
+                timerInterval = setInterval(() => {
+                    if (gameConfig.timerEnabled) {
+                        timeLeft--;
+                        document.getElementById('timer').textContent = timeLeft;
+                        if (timeLeft <= 0) {
+                            clearInterval(timerInterval);
+                            isLocked = true;
+                            alert(t('timeUp'));
+                            returnToMenu();
+                        }
+                    } else {
+                        secondsElapsed++;
+                        document.getElementById('timer').textContent = secondsElapsed;
+                    }
+                }, 1000);
+            }
+
+            // Barregem les imatges per a la zona inferior, mantenint el seu índex d'ordre correcte
+            const indexedItems = gameConfig.items.map((item, idx) => ({ item, orderIndex: idx }));
+            for (let i = indexedItems.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indexedItems[i], indexedItems[j]] = [indexedItems[j], indexedItems[i]];
+            }
+
+            indexedItems.forEach(({ item, orderIndex }) => {
+                const card = document.createElement('div');
+                card.className = 'pool-card';
+                card.dataset.orderIndex = orderIndex;
+                buildCardVisual(card, item);
+
+                card.addEventListener('click', () => handlePoolCardClick(card, item, orderIndex));
+                bottomTray.appendChild(card);
+            });
+
+            layoutCards();
+        }
+
+        function handlePoolCardClick(poolCard, item, orderIndex) {
+            if (isLocked || poolCard.classList.contains('used')) return;
+
+            if (poolCard.dataset.soundUrl) {
+                playCardSound(poolCard.dataset.soundUrl);
+            }
+
+            const centerSeq = document.getElementById('center-sequence');
+            const hint = document.getElementById('center-hint');
+            if (hint) hint.remove();
+
+            const cloneCard = document.createElement('div');
+            cloneCard.className = 'seq-card';
+            const badge = document.createElement('span');
+            badge.className = 'order-badge';
+            badge.textContent = placedCount + 1;
+            cloneCard.appendChild(badge);
+            buildCardVisual(cloneCard, item);
+
+            if (orderIndex === placedCount) {
+                // Encert en l'ordre progressiu: queda copiada al centre
+                playFeedbackSound(true);
+                cloneCard.classList.add('correct-card');
+                centerSeq.appendChild(cloneCard);
+                poolCard.classList.add('used');
+
+                placedCount++;
+                updateStatusDisplay();
+                layoutCards();
+
+                if (placedCount === gameConfig.items.length) {
+                    clearInterval(timerInterval);
+                    setTimeout(showCelebration, 400);
+                }
+            } else {
+                // Errada d'ordre: es mostra breument al centre amb avís i torna a desaparèixer
+                playFeedbackSound(false);
+                errorCount++;
+                updateStatusDisplay();
+
+                cloneCard.classList.add('wrong-card');
+                centerSeq.appendChild(cloneCard);
+                layoutCards();
+
+                isLocked = true;
+                setTimeout(() => {
+                    cloneCard.remove();
+                    if (placedCount === 0 && centerSeq.children.length === 0) {
+                        const newHint = document.createElement('div');
+                        newHint.className = 'center-placeholder';
+                        newHint.id = 'center-hint';
+                        newHint.textContent = t('centerHint');
+                        centerSeq.appendChild(newHint);
+                    }
+                    layoutCards();
+                    isLocked = false;
+                }, 700);
+            }
+        }
+
+        function layoutCards() {
+            const container = document.getElementById('game-container');
+            if (container.style.display !== 'flex') return;
+
+            const n = Math.max(1, gameConfig.items.length);
+
+            // Mida reduïda per a les cartes de la barra inferior
+            const bottomTray = document.getElementById('bottom-tray');
+            const poolCards = bottomTray.querySelectorAll('.pool-card');
+            if (poolCards.length) {
+                const availW = bottomTray.clientWidth - 24;
+                const gap = 10;
+                const maxPoolSize = 86;
+                const minPoolSize = 52;
+                const calcPool = Math.floor((availW - gap * (n - 1)) / n);
+                const poolSize = Math.max(minPoolSize, Math.min(maxPoolSize, calcPool));
+                poolCards.forEach(c => {
+                    c.style.width = poolSize + 'px';
+                    c.style.height = poolSize + 'px';
+                });
+            }
+
+            // Mida adaptada per a les cartes ordenades al centre
+            const centerSeq = document.getElementById('center-sequence');
+            const seqCards = centerSeq.querySelectorAll('.seq-card');
+            if (seqCards.length) {
+                const cW = centerSeq.clientWidth - 16;
+                const cH = centerSeq.clientHeight - 16;
+                const gap = 12;
+                let bestSize = 60;
+                for (let cols = 1; cols <= n; cols++) {
+                    const rows = Math.ceil(n / cols);
+                    const w = (cW - gap * (cols - 1)) / cols;
+                    const h = (cH - gap * (rows - 1)) / rows;
+                    const side = Math.min(w, h, 175);
+                    if (side > bestSize) bestSize = side;
+                }
+                const finalSide = Math.max(64, Math.floor(bestSize));
+                seqCards.forEach(c => {
+                    c.style.width = finalSide + 'px';
+                    c.style.height = finalSide + 'px';
+                });
+            }
+        }
+
+        window.addEventListener('resize', layoutCards);
+
+
+        /* ================= Sons curts d'encert i errada ================= */
+        let sfxCtx = null;
+        function playFeedbackSound(isMatch) {
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                if (!sfxCtx || sfxCtx.state === 'closed') sfxCtx = new AC();
+                if (sfxCtx.state === 'suspended') sfxCtx.resume();
+                const now = sfxCtx.currentTime;
+
+                if (isMatch) {
+                    [587.33, 880].forEach((freq, i) => {
+                        const osc = sfxCtx.createOscillator();
+                        const gain = sfxCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.09);
+                        gain.gain.setValueAtTime(0.001, now + i * 0.09);
+                        gain.gain.exponentialRampToValueAtTime(0.22, now + i * 0.09 + 0.015);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.22);
+                        osc.connect(gain);
+                        gain.connect(sfxCtx.destination);
+                        osc.start(now + i * 0.09);
+                        osc.stop(now + i * 0.09 + 0.24);
+                    });
+                } else {
+                    const osc = sfxCtx.createOscillator();
+                    const gain = sfxCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(210, now);
+                    osc.frequency.exponentialRampToValueAtTime(135, now + 0.24);
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.14, now + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.connect(gain);
+                    gain.connect(sfxCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.27);
+                }
+            } catch (e) {}
+        }
+
+
+        /* ================= Celebració: confeti + música ================= */
+        let confettiRaf = null;
+        let confettiParticles = [];
+        let audioCtx = null;
+        let musicMaster = null;
+        let musicTimeout = null;
+
+        function showCelebration() {
+            stopCardSounds();
+            document.getElementById('win-msg').textContent = t('winMsg', errorCount);
+            document.getElementById('win-panel').style.display = 'flex';
+            startConfetti();
+            playCelebrationMusic();
+        }
+
+        function playAgain() {
+            stopCelebration();
+            document.getElementById('win-panel').style.display = 'none';
+            isLocked = false;
+            initGame();
+        }
+
+        function stopCelebration() {
+            if (confettiRaf) cancelAnimationFrame(confettiRaf);
+            confettiRaf = null;
+            confettiParticles = [];
+            const cv = document.getElementById('confetti-canvas');
+            const ctx = cv.getContext('2d');
+            ctx.clearRect(0, 0, cv.width, cv.height);
+            cv.style.display = 'none';
+            stopMusic();
+        }
+
+        function startConfetti() {
+            const cv = document.getElementById('confetti-canvas');
+            const ctx = cv.getContext('2d');
+            const colors = ['#bb86fc', '#03dac6', '#ffd54f', '#ff6e6e', '#64b5f6', '#81c784', '#ff9ff3', '#ffffff'];
+
+            function resize() {
+                cv.width = window.innerWidth;
+                cv.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+            cv.style.display = 'block';
+            confettiParticles = [];
+
+            function burst(count, x, y, angleMin, angleMax, speedMin, speedMax) {
+                for (let i = 0; i < count; i++) {
+                    const a = (angleMin + Math.random() * (angleMax - angleMin)) * Math.PI / 180;
+                    const sp = speedMin + Math.random() * (speedMax - speedMin);
+                    confettiParticles.push({
+                        x: x, y: y,
+                        vx: Math.cos(a) * sp, vy: -Math.sin(a) * sp,
+                        w: 6 + Math.random() * 8, h: 4 + Math.random() * 6,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 0.4,
+                        wobble: Math.random() * Math.PI * 2, round: Math.random() < 0.25
+                    });
+                }
+            }
+
+            const W = () => cv.width, H = () => cv.height;
+            burst(90, 0, H(), 50, 85, 12, 26);
+            burst(90, W(), H(), 95, 130, 12, 26);
+            setTimeout(() => { if (confettiRaf) { burst(70, 0, H(), 50, 85, 12, 24); burst(70, W(), H(), 95, 130, 12, 24); } }, 1500);
+
+            const rainUntil = performance.now() + 5500;
+            let last = performance.now();
+
+            function frame(now) {
+                const dt = Math.min(2.5, (now - last) / 16.67);
+                last = now;
+
+                if (now < rainUntil) {
+                    burst(3, Math.random() * W(), -10, 250, 290, 1, 4);
+                }
+
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                confettiParticles = confettiParticles.filter(p => p.y < H() + 30);
+
+                confettiParticles.forEach(p => {
+                    p.vy += 0.35 * dt;
+                    p.vx *= Math.pow(0.985, dt);
+                    p.vy = Math.min(p.vy, 7);
+                    p.wobble += 0.1 * dt;
+                    p.x += (p.vx + Math.sin(p.wobble) * 1.2) * dt;
+                    p.y += p.vy * dt;
+                    p.rot += p.vr * dt;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.scale(1, Math.cos(p.wobble));
+                    ctx.fillStyle = p.color;
+                    if (p.round) {
+                        ctx.beginPath();
+                        ctx.arc(0, 0, p.h / 1.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    }
+                    ctx.restore();
+                });
+
+                if (confettiParticles.length > 0 || now < rainUntil) {
+                    confettiRaf = requestAnimationFrame(frame);
+                } else {
+                    confettiRaf = null;
+                    ctx.clearRect(0, 0, cv.width, cv.height);
+                    cv.style.display = 'none';
+                    window.removeEventListener('resize', resize);
+                }
+            }
+            if (confettiRaf) cancelAnimationFrame(confettiRaf);
+            confettiRaf = requestAnimationFrame(frame);
+        }
+
+        function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+        function playCelebrationMusic() {
+            stopMusic();
+            try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                audioCtx = new AC();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                const ctx = audioCtx;
+                const t0 = ctx.currentTime + 0.1;
+                const beat = 0.4;
+
+                musicMaster = ctx.createGain();
+                musicMaster.gain.value = 0.28;
+                musicMaster.connect(ctx.destination);
+
+                function tone(type, freq, start, dur, vol) {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.value = freq;
+                    g.gain.setValueAtTime(0.0001, start);
+                    g.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+                    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+                    osc.connect(g);
+                    g.connect(musicMaster);
+                    osc.start(start);
+                    osc.stop(start + dur + 0.05);
+                }
+
+                function kick(start) {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(150, start);
+                    osc.frequency.exponentialRampToValueAtTime(40, start + 0.12);
+                    g.gain.setValueAtTime(0.9, start);
+                    g.gain.exponentialRampToValueAtTime(0.0001, start + 0.15);
+                    osc.connect(g);
+                    g.connect(musicMaster);
+                    osc.start(start);
+                    osc.stop(start + 0.2);
+                }
+
+                function hat(start) {
+                    const len = Math.floor(ctx.sampleRate * 0.05);
+                    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+                    const data = buf.getChannelData(0);
+                    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+                    const src = ctx.createBufferSource();
+                    src.buffer = buf;
+                    const hp = ctx.createBiquadFilter();
+                    hp.type = 'highpass';
+                    hp.frequency.value = 7000;
+                    const g = ctx.createGain();
+                    g.gain.setValueAtTime(0.25, start);
+                    g.gain.exponentialRampToValueAtTime(0.0001, start + 0.05);
+                    src.connect(hp);
+                    hp.connect(g);
+                    g.connect(musicMaster);
+                    src.start(start);
+                }
+
+                const melody = [
+                    [72, .5], [76, .5], [79, .5], [84, 1], [79, .5], [84, 1.5],
+                    [86, .5], [84, .5], [83, .5], [84, .5], [88, 1], [86, 1],
+                    [84, .5], [88, .5], [91, .5], [88, .5], [84, .5], [79, .5], [84, 1],
+                    [86, .5], [83, .5], [79, .5], [83, .5]
+                ];
+                let pos = 0;
+                melody.forEach(([note, dur]) => {
+                    const start = t0 + pos * beat;
+                    tone('square', midiToFreq(note), start, dur * beat * 0.9, 0.22);
+                    tone('triangle', midiToFreq(note - 12), start, dur * beat * 0.9, 0.18);
+                    pos += dur;
+                });
+                const endStart = t0 + pos * beat;
+                [72, 76, 79, 84].forEach(n => tone('square', midiToFreq(n), endStart, 1.6, 0.16));
+                tone('triangle', midiToFreq(48), endStart, 1.6, 0.3);
+
+                const bass = [48, 55, 48, 55, 53, 60, 53, 60, 55, 62, 55, 62, 48, 55, 48, 55];
+                bass.forEach((n, i) => {
+                    const start = t0 + i * beat;
+                    tone('triangle', midiToFreq(n), start, beat * 0.85, 0.3);
+                    kick(start);
+                    hat(start + beat / 2);
+                });
+
+                const totalMs = (pos * beat + 2.2) * 1000;
+                musicTimeout = setTimeout(stopMusic, totalMs);
+            } catch (e) {}
+        }
+
+        function stopMusic() {
+            clearTimeout(musicTimeout);
+            musicTimeout = null;
+            try {
+                if (musicMaster && audioCtx) {
+                    musicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
+                    musicMaster.gain.setValueAtTime(musicMaster.gain.value, audioCtx.currentTime);
+                    musicMaster.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.15);
+                }
+                const old = audioCtx;
+                audioCtx = null;
+                musicMaster = null;
+                if (old) setTimeout(() => old.close().catch(() => {}), 250);
+            } catch (e) {}
+        }
+
+
+        /* ================= So adjunt a les imatges ================= */
+        let activeAudios = [];
+        let toastTimer = null;
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4500);
+        }
+
+        function playCardSound(url) {
+            try {
+                const audio = new Audio();
+                audio.preload = 'auto';
+                audio.src = url;
+                activeAudios.push(audio);
+                const remove = () => { activeAudios = activeAudios.filter(a => a !== audio); };
+                audio.addEventListener('ended', remove);
+                audio.addEventListener('error', () => { remove(); showToast(t('soundError')); });
+                const result = audio.play();
+                if (result && result.catch) {
+                    result.catch(err => {
+                        remove();
+                        if (err && err.name !== 'AbortError') showToast(t('soundError'));
+                    });
+                }
+            } catch (e) {
+                showToast(t('soundError'));
+            }
+        }
+
+        function stopCardSounds() {
+            activeAudios.forEach(a => {
+                a.onerror = null;
+                a.pause();
+            });
+            activeAudios = [];
+        }
+
+
+        /* ================= PIN i Configuració ================= */
+        function openPinModal() {
+            document.getElementById('pin-modal').style.display = 'flex';
+            document.querySelectorAll('.pin-digit').forEach(input => input.value = '');
+            document.querySelector('.pin-digit').focus();
+        }
+
+        function closeModals() {
+            document.getElementById('pin-modal').style.display = 'none';
+            document.getElementById('config-panel').style.display = 'none';
+            document.getElementById('win-panel').style.display = 'none';
+        }
+
+        function setupPinInputs() {
+            const inputs = document.querySelectorAll('.pin-digit');
+            inputs.forEach((input, index) => {
+                input.addEventListener('input', (e) => {
+                    if (e.target.value && index < inputs.length - 1) {
+                        inputs[index + 1].focus();
+                    }
+                });
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !input.value && index > 0) {
+                        inputs[index - 1].focus();
+                    }
+                    if (e.key === 'Enter') {
+                        checkPin();
+                    }
+                });
+            });
+        }
+
+        function checkPin() {
+            const inputs = document.querySelectorAll('.pin-digit');
+            let enteredPin = '';
+            inputs.forEach(input => enteredPin += input.value);
+
+            if (enteredPin === '1357') {
+                closeModals();
+                openConfigPanel();
+            } else {
+                alert(t('wrongPin'));
+                inputs.forEach(input => input.value = '');
+                inputs[0].focus();
+            }
+        }
+
+        function openConfigPanel() {
+            document.getElementById('config-panel').style.display = 'flex';
+            document.getElementById('config-instruction').value = gameConfig.instruction || '';
+            document.getElementById('config-timer-enabled').checked = gameConfig.timerEnabled;
+            document.getElementById('config-timer-limit').value = gameConfig.timerLimit;
+
+            const container = document.getElementById('items-container');
+            container.innerHTML = '';
+
+            gameConfig.items.forEach((item, idx) => {
+                addItemFieldToDOM(idx + 1, item);
+            });
+        }
+
+        function addItemField() {
+            const nextPos = document.querySelectorAll('.seq-item').length + 1;
+            addItemFieldToDOM(nextPos, { type: 'image', content: '', label: '', sound: '' });
+        }
+
+        function refreshItemNumbers() {
+            document.querySelectorAll('.seq-item').forEach((el, idx) => {
+                const strong = el.querySelector('.pos-title');
+                if (strong) strong.textContent = `${t('posLabel')} ${idx + 1}`;
+            });
+        }
+
+        function addItemFieldToDOM(index, item) {
+            const container = document.getElementById('items-container');
+            const itemDiv = document.createElement('div');
+            itemDiv.classList.add('seq-item');
+
+            const headerRow = document.createElement('div');
+            headerRow.style.marginBottom = '6px';
+            headerRow.innerHTML = `<strong class="pos-title">${t('posLabel')} ${index}</strong>`;
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.textContent = t('remove');
+            delBtn.style.cssText = 'float:right; background:#cf6679; color:#121212; padding:2px 6px; font-size:0.75rem;';
+            delBtn.onclick = () => {
+                itemDiv.remove();
+                refreshItemNumbers();
+            };
+            headerRow.appendChild(delBtn);
+            itemDiv.appendChild(headerRow);
+
+            const select = document.createElement('select');
+            select.className = 'p-type';
+            [['image', 'optImage'], ['text', 'optText'], ['sound', 'optSound']].forEach(([val, key]) => {
+                const o = document.createElement('option');
+                o.value = val;
+                o.textContent = t(key);
+                if (item.type === val) o.selected = true;
+                select.appendChild(o);
+            });
+            select.addEventListener('change', () => changeType(select));
+            itemDiv.appendChild(select);
+
+            const content = document.createElement('input');
+            content.type = 'text';
+            content.className = 'p-content';
+            content.value = item.content || '';
+            content.placeholder = t('phContent');
+            content.style.marginTop = '4px';
+            itemDiv.appendChild(content);
+
+            const lbl = document.createElement('input');
+            lbl.type = 'text';
+            lbl.className = 'p-label';
+            lbl.value = item.label || '';
+            lbl.placeholder = t('phLabel');
+            lbl.style.marginTop = '4px';
+            itemDiv.appendChild(lbl);
+
+            const row = document.createElement('div');
+            row.className = 'p-sound-row';
+            const snd = document.createElement('input');
+            snd.type = 'text';
+            snd.className = 'p-sound';
+            snd.value = item.sound || '';
+            snd.placeholder = t('phSound');
+            const test = document.createElement('button');
+            test.type = 'button';
+            test.textContent = t('preview');
+            test.addEventListener('click', () => {
+                const url = (select.value === 'sound' ? content.value : snd.value).trim();
+                if (url) playCardSound(url);
+            });
+            row.appendChild(snd);
+            row.appendChild(test);
+            itemDiv.appendChild(row);
+
+            container.appendChild(itemDiv);
+            changeType(select);
+        }
+
+        function changeType(selectElem) {
+            const parent = selectElem.parentElement;
+            const type = selectElem.value;
+            const labelInput = parent.querySelector('.p-label');
+            const soundRow = parent.querySelector('.p-sound-row');
+            labelInput.style.display = (type === 'image' || type === 'sound') ? 'block' : 'none';
+            soundRow.style.display = (type === 'sound') ? 'none' : 'flex';
+        }
+
+        function gatherCurrentConfig() {
+            const instruction = document.getElementById('config-instruction').value.trim() || t('defaultInstruction');
+            const timerEnabled = document.getElementById('config-timer-enabled').checked;
+            const timerLimit = parseInt(document.getElementById('config-timer-limit').value) || 60;
+
+            const itemElements = document.querySelectorAll('.seq-item');
+            const currentItems = [];
+
+            itemElements.forEach(elem => {
+                const type = elem.querySelector('.p-type').value;
+                const content = elem.querySelector('.p-content').value.trim();
+                const label = elem.querySelector('.p-label').value.trim();
+                const sound = elem.querySelector('.p-sound').value.trim();
+
+                if (content) {
+                    currentItems.push({
+                        type: type,
+                        content: content,
+                        label: type === 'text' ? '' : label,
+                        sound: type === 'sound' ? '' : sound
+                    });
+                }
+            });
+
+            return {
+                instruction: instruction,
+                timerEnabled: timerEnabled,
+                timerLimit: timerLimit,
+                isDefault: false,
+                items: currentItems
+            };
+        }
+
+        function saveConfig() {
+            const config = gatherCurrentConfig();
+            if (config.items.length >= 2) {
+                gameConfig = config;
+                closeModals();
+                if (document.getElementById('game-container').style.display === 'flex') {
+                    initGame();
+                }
+            } else {
+                alert(t('needItems'));
+            }
+        }
+
+        function exportConfigJson() {
+            const config = gatherCurrentConfig();
+            if (config.items.length < 2) {
+                alert(t('noItemsExport'));
+                return;
+            }
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(config, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "ordena_imatges_config.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function importConfigJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    if (importedData.items && Array.isArray(importedData.items) && importedData.items.length >= 2) {
+                        importedData.isDefault = false;
+                        gameConfig = importedData;
+                        closeModals();
+                        if (document.getElementById('game-container').style.display === 'flex') {
+                            initGame();
+                        }
+                        alert(t('loaded'));
+                    } else {
+                        alert(t('badJson'));
+                    }
+                } catch (error) {
+                    alert(t('errJson'));
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function exportConfigHtml() {
+            const config = gatherCurrentConfig();
+            if (config.items.length < 2) {
+                alert(t('noItemsHtml'));
+                return;
+            }
+
+            closeModals();
+
+            const clone = document.documentElement.cloneNode(true);
+            clone.setAttribute('lang', 'ca');
+            clone.querySelector('title').textContent = 'Ordena les Imatges';
+            clone.querySelector('#center-sequence').innerHTML = '';
+            clone.querySelector('#bottom-tray').innerHTML = '';
+            clone.querySelector('#items-container').innerHTML = '';
+            clone.querySelector('#timer-container').style.display = 'none';
+            clone.querySelector('#toast').style.display = 'none';
+            clone.querySelector('#lang-screen').style.display = 'flex';
+            ['#start-screen', '#game-container', '#pin-modal', '#config-panel', '#win-panel'].forEach(sel => {
+                clone.querySelector(sel).style.display = 'none';
+            });
+
+            const START = '/*CONFIG' + '_START*/';
+            const END = '/*CONFIG' + '_END*/';
+            const json = JSON.stringify(config, null, 4)
+                .replace(/</g, '\\u003c')
+                .replace(/\u2028/g, '\\u2028')
+                .replace(/\u2029/g, '\\u2029');
+            const newBlock = START + '\n        let gameConfig = ' + json + ';\n        ' + END;
+
+            let replaced = false;
+            clone.querySelectorAll('script').forEach(script => {
+                const code = script.textContent;
+                const a = code.indexOf(START);
+                const b = code.indexOf(END, a + START.length);
+                if (a !== -1 && b !== -1 && !replaced) {
+                    script.textContent = code.slice(0, a) + newBlock + code.slice(b + END.length);
+                    replaced = true;
+                }
+            });
+
+            if (!replaced) {
+                alert(t('errJson'));
+                return;
+            }
+
+            const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.href = url;
+            downloadAnchor.download = "joc_ordena_imatges.html";
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            URL.revokeObjectURL(url);
+        }
+    </script>
+
+</body></html>
